@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow — Daily To-Do</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===================== AUTH SCREENS ===================== -->
+<div id="auth-wrapper">
+
+    <!-- SCREEN 1: Name + Phone -->
+    <div class="auth-screen active" id="screen-login">
+        <div class="auth-card">
+            <div class="auth-logo">✓</div>
+            <h1 class="auth-title">TaskFlow</h1>
+            <p class="auth-sub">Sign in to manage your tasks</p>
+
+            <div class="input-group">
+                <label>Your Name</label>
+                <input type="text" id="input-name" placeholder="e.g. Rajeev" autocomplete="name" />
+            </div>
+
+            <div class="input-group">
+                <label>Phone Number</label>
+                <div class="phone-row">
+                    <span class="country-code">+91</span>
+                    <input type="tel" id="input-phone" placeholder="9876543210" maxlength="10" autocomplete="tel" />
+                </div>
+            </div>
+
+            <p class="auth-error" id="login-error"></p>
+
+            <button class="btn-auth" id="btn-send-otp">Send OTP</button>
+
+            <p class="auth-note">We'll send a 4-digit OTP to verify your number.</p>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: OTP Verify -->
+    <div class="auth-screen" id="screen-otp">
+        <div class="auth-card">
+            <div class="auth-logo">📱</div>
+            <h1 class="auth-title">Verify OTP</h1>
+            <p class="auth-sub" id="otp-sub">Sent to +91 XXXXXXXXXX</p>
+
+            <div class="otp-boxes" id="otp-boxes">
+                <input class="otp-digit" type="tel" maxlength="1" />
+                <input class="otp-digit" type="tel" maxlength="1" />
+                <input class="otp-digit" type="tel" maxlength="1" />
+                <input class="otp-digit" type="tel" maxlength="1" />
+            </div>
+
+            <p class="auth-error" id="otp-error"></p>
+            
+
+            <button class="btn-auth" id="btn-verify-otp">Verify & Continue</button>
+
+            <button class="btn-ghost" id="btn-resend">Resend OTP</button>
+            <button class="btn-ghost" id="btn-back">← Change Number</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- ===================== MAIN APP ===================== -->
+<div id="app-wrapper" class="hidden">
+
+    <div class="app-layout">
+
+        <!-- SIDEBAR -->
+        <nav class="sidebar">
+            <h2>TaskFlow</h2>
+            <a href="#" class="nav-link active" data-filter="all">📋 My Tasks</a>
+            <a href="#" class="nav-link" data-filter="pending">⏳ Pending</a>
+            <a href="#" class="nav-link" data-filter="completed">✅ Completed</a>
+            <a href="#" class="nav-link" data-filter="high">🔴 High Priority</a>
+            <a href="#" class="nav-link sidebar-bottom" id="btn-logout">🚪 Logout</a>
+        </nav>
+
+        <!-- MAIN CONTENT -->
+        <div class="container">
+
+            <!-- HEADER -->
+            <div class="header">
+                <div class="header-left">
+                    <div class="profile" id="profile-avatar">R</div>
+                    <div class="greeting">
+                        <h2 id="greeting-text">Good Morning, Rajeev</h2>
+                        <p id="greeting-sub">Stay productive today!</p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="today-task">
+                        <h3 id="today-task-count">0</h3>
+                        <p>Tasks Today</p>
+                    </div>
+                    <button class="settings-btn" id="dark-toggle" title="Toggle dark mode">🌙</button>
+                </div>
+            </div>
+
+            <!-- SEARCH -->
+            <div class="card search-bar-wrap">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="search-input" placeholder="Search tasks..." />
+            </div>
+
+            <!-- INPUT -->
+            <div class="card task-input">
+                <input type="text" id="task-input" placeholder="Add a new task..." />
+                <select id="cat-select">
+                    <option value="Personal">Personal</option>
+                    <option value="Work">Work</option>
+                    <option value="Health">Health</option>
+                    <option value="Study">Study</option>
+                </select>
+                <select id="pri-select">
+                    <option value="Low">Low</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="High">High</option>
+                </select>
+                <input type="date" id="due-date" />
+                <button id="add-task-btn">+ Add</button>
+            </div>
+
+            <!-- STATS -->
+            <div class="stats">
+                <div class="stat-box total">
+                    <h3 id="total-count">0</h3>
+                    <p>Total</p>
+                </div>
+                <div class="stat-box completed">
+                    <h3 id="completed-count">0</h3>
+                    <p>Completed</p>
+                </div>
+                <div class="stat-box pending">
+                    <h3 id="pending-count">0</h3>
+                    <p>Pending</p>
+                </div>
+            </div>
+
+            <!-- PROGRESS -->
+            <div class="status-section card">
+                <div class="status-header">
+                    <span>Today's Progress</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress" id="progress-bar"></div>
+                </div>
+            </div>
+
+            <!-- TASK WRAPPER -->
+            <div class="task-wrapper">
+                <div class="card">
+                    <h2>📋 Today's Tasks <span class="count-badge pending-badge" id="pending-badge">0</span></h2>
+                    <div id="todo-list"></div>
+                    <p class="empty-msg" id="empty-todo">🎉 All done for today!</p>
+                </div>
+                <div class="card">
+                    <h2>✅ Completed <span class="count-badge" id="completed-badge">0</span></h2>
+                    <div id="completed-list"></div>
+                    <p class="empty-msg" id="empty-done">No completed tasks yet. Check off a task to see it here!</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- SMS NOTIFICATION POPUP -->
+<div class="sms-overlay" id="sms-overlay">
+    <div class="sms-popup" id="sms-popup">
+        <div class="sms-header">
+            <div class="sms-icon">💬</div>
+            <div class="sms-meta">
+                <span class="sms-sender">VM-TASKFLOW</span>
+                <span class="sms-time" id="sms-time">now</span>
+            </div>
+            <button class="sms-close" id="sms-close">✕</button>
+        </div>
+        <div class="sms-body" id="sms-body"></div>
+        <div class="sms-actions">
+            <button class="sms-btn" id="sms-dismiss">Dismiss</button>
+            <button class="sms-btn primary" id="sms-enter-otp">Enter OTP →</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
